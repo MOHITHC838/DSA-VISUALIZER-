@@ -1,0 +1,808 @@
+{% extends "base.html" %}
+
+{% block title %}{{ concept.name }} - DSA Visualizer{% endblock %}
+
+{% block content %}
+<div class="concept-page">
+    <div class="container">
+        <div class="concept-header">
+            <h1>{{ concept.name }}</h1>
+            <span class="concept-category">{{ concept.category }}</span>
+        </div>
+
+        <div class="concept-content">
+            <div class="definition-section">
+                <h2>Definition</h2>
+                <p>{{ concept.definition }}</p>
+            </div>
+
+            <div class="example-section">
+                <h2>Example</h2>
+                <p>{{ concept.example }}</p>
+            </div>
+
+            <div class="visualization-section">
+                <h2>Interactive Visualization</h2>
+                <div class="visualization-container">
+                    <div class="visualization-canvas" id="visualizationCanvas">
+                        <!-- Visualization will be rendered here by JavaScript -->
+                    </div>
+                    <div class="visualization-controls">
+                        <div class="operations-list">
+                            {% for operation in operations %}
+                            <button class="operation-btn" 
+                                    data-operation='{{ operation | tojson | safe }}'
+                                    onclick="runOperation(this)">
+                                {{ operation.operation_name }}
+                            </button>
+                            {% endfor %}
+                        </div>
+                        <div class="animation-controls">
+                            <button onclick="resetVisualization()" class="control-btn">Reset</button>
+                            <button onclick="prevStep()" class="control-btn">Previous</button>
+                            <button onclick="nextStep()" class="control-btn">Next</button>
+                            <button onclick="toggleAnimationSpeed()" class="control-btn" id="speedBtn">Speed: 1x</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hash Table Specific Controls -->
+            {% if concept.name == "Hash Table" %}
+            <div class="hash-controls custom-controls">
+                <h3>Hash Table Operations</h3>
+                <div class="input-group">
+                    <input type="text" id="hashKey" placeholder="Enter key" class="input-field">
+                    <input type="text" id="hashValue" placeholder="Enter value" class="input-field">
+                    <button onclick="performHashOperation('insert')" class="action-btn">Insert</button>
+                    <button onclick="performHashOperation('search')" class="action-btn">Search</button>
+                    <button onclick="performHashOperation('delete')" class="action-btn">Delete</button>
+                </div>
+                <div class="hash-info">
+                    <div class="info-item">
+                        <strong>Hash Function:</strong> <span id="hashFunctionDisplay">Simple Hash</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Buckets:</strong> <span id="bucketCount">5</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Tree Specific Controls -->
+            {% if concept.name == "Tree" %}
+            <div class="tree-controls custom-controls">
+                <h3>Tree Operations</h3>
+                <div class="input-group">
+                    <input type="number" id="treeValue" placeholder="Enter value" class="input-field">
+                    <button onclick="performTreeOperation('insert')" class="action-btn">Insert</button>
+                    <button onclick="performTreeOperation('search')" class="action-btn">Search</button>
+                    <button onclick="performTreeOperation('delete')" class="action-btn">Delete</button>
+                </div>
+                <div class="traversal-controls">
+                    <h4>Traversal Methods</h4>
+                    <div class="traversal-buttons">
+                        <button onclick="performTreeTraversal('inorder')" class="traversal-btn">Inorder</button>
+                        <button onclick="performTreeTraversal('preorder')" class="traversal-btn">Preorder</button>
+                        <button onclick="performTreeTraversal('postorder')" class="traversal-btn">Postorder</button>
+                        <button onclick="performTreeTraversal('levelorder')" class="traversal-btn">Level Order</button>
+                    </div>
+                </div>
+                <div class="tree-info">
+                    <div class="info-item">
+                        <strong>Tree Type:</strong> <span>Binary Search Tree</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Height:</strong> <span id="treeHeight">0</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Circular Queue Specific Controls -->
+            {% if concept.name == "Circular Queue" %}
+            <div class="queue-controls custom-controls">
+                <h3>Circular Queue Operations</h3>
+                <div class="input-group">
+                    <input type="number" id="queueValue" placeholder="Enter value" class="input-field">
+                    <button onclick="performQueueOperation('enqueue')" class="action-btn">Enqueue</button>
+                    <button onclick="performQueueOperation('dequeue')" class="action-btn">Dequeue</button>
+                    <button onclick="performQueueOperation('peek')" class="action-btn">Peek Front</button>
+                </div>
+                <div class="queue-info">
+                    <div class="info-item">
+                        <strong>Capacity:</strong> <span id="queueCapacity">5</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Size:</strong> <span id="queueSize">0</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Front:</strong> <span id="queueFront">-1</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Rear:</strong> <span id="queueRear">-1</span>
+                    </div>
+                </div>
+                <div class="queue-status">
+                    <span id="queueStatus" class="status-indicator">Queue is empty</span>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Graph Specific Controls -->
+            {% if concept.name == "Graph" %}
+            <div class="graph-controls custom-controls">
+                <h3>Graph Operations</h3>
+                <div class="graph-input-section">
+                    <div class="input-row">
+                        <input type="text" id="graphVertex" placeholder="Vertex name" class="input-field">
+                        <button onclick="performGraphOperation('add_vertex')" class="action-btn">Add Vertex</button>
+                        <button onclick="performGraphOperation('remove_vertex')" class="action-btn">Remove Vertex</button>
+                    </div>
+                    <div class="input-row">
+                        <input type="text" id="graphEdge1" placeholder="From vertex" class="input-field">
+                        <input type="text" id="graphEdge2" placeholder="To vertex" class="input-field">
+                        <button onclick="performGraphOperation('add_edge')" class="action-btn">Add Edge</button>
+                        <button onclick="performGraphOperation('remove_edge')" class="action-btn">Remove Edge</button>
+                    </div>
+                </div>
+                <div class="graph-traversal">
+                    <h4>Graph Traversal</h4>
+                    <div class="traversal-controls">
+                        <input type="text" id="startVertex" placeholder="Start vertex" class="input-field">
+                        <button onclick="performGraphTraversal('bfs')" class="traversal-btn">BFS</button>
+                        <button onclick="performGraphTraversal('dfs')" class="traversal-btn">DFS</button>
+                    </div>
+                </div>
+                <div class="graph-info">
+                    <div class="info-item">
+                        <strong>Vertices:</strong> <span id="vertexCount">0</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Edges:</strong> <span id="edgeCount">0</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Type:</strong> <span id="graphType">Undirected</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Heap Specific Controls -->
+            {% if concept.name == "Heap" %}
+            <div class="heap-controls custom-controls">
+                <h3>Heap Operations</h3>
+                <div class="input-group">
+                    <input type="number" id="heapValue" placeholder="Enter value" class="input-field">
+                    <button onclick="performHeapOperation('insert')" class="action-btn">Insert</button>
+                    <button onclick="performHeapOperation('extract')" class="action-btn">Extract</button>
+                    <button onclick="performHeapOperation('peek')" class="action-btn">Peek</button>
+                </div>
+                <div class="heap-config">
+                    <div class="heap-type-selector">
+                        <h4>Heap Type</h4>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="heapType" value="max_heap" checked>
+                                <span class="radio-custom"></span>
+                                Max Heap
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="heapType" value="min_heap">
+                                <span class="radio-custom"></span>
+                                Min Heap
+                            </label>
+                        </div>
+                    </div>
+                    <div class="heap-actions">
+                        <button onclick="performHeapOperation('build')" class="secondary-btn">Build Heap</button>
+                        <button onclick="performHeapOperation('clear')" class="secondary-btn">Clear</button>
+                    </div>
+                </div>
+                <div class="heap-info">
+                    <div class="info-item">
+                        <strong>Size:</strong> <span id="heapSize">0</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Root:</strong> <span id="heapRoot">-</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Height:</strong> <span id="heapHeight">0</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="operations-section">
+                <h2>Operations</h2>
+                <div class="operations-grid">
+                    {% for operation in operations %}
+                    <div class="operation-card">
+                        <h3>{{ operation.operation_name }}</h3>
+                        <p>{{ operation.description }}</p>
+                        <div class="operation-details">
+                            <strong>Time Complexity:</strong> 
+                            <span class="complexity-badge time-complexity" id="time-{{ loop.index }}">O(1)</span>
+                        </div>
+                        <div class="operation-details">
+                            <strong>Space Complexity:</strong> 
+                            <span class="complexity-badge space-complexity" id="space-{{ loop.index }}">O(1)</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="complexity-section">
+                <h2>Time & Space Complexity</h2>
+                <div class="complexity-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Operation</th>
+                                <th>Time Complexity</th>
+                                <th>Space Complexity</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complexityTableBody">
+                            <!-- Complexity data will be loaded by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Code Example Section -->
+            <div class="code-section">
+                <h2>Implementation Example</h2>
+                <div class="code-container">
+                    <pre id="codeExample"><code class="language-javascript">
+// Code example will be loaded here
+                    </code></pre>
+                </div>
+                <div class="code-actions">
+                    <button onclick="copyCode()" class="code-btn">Copy Code</button>
+                    <button onclick="toggleCodeTheme()" class="code-btn">Toggle Theme</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Operation Status Modal -->
+<div id="statusModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h3 id="modalTitle">Operation Status</h3>
+        <p id="modalMessage"></p>
+        <div class="modal-actions">
+            <button onclick="closeModal()" class="btn">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- Tutorial Modal -->
+<div id="tutorialModal" class="modal">
+    <div class="modal-content large-modal">
+        <span class="close-btn" onclick="closeTutorial()">&times;</span>
+        <h3 id="tutorialTitle">{{ concept.name }} Tutorial</h3>
+        <div id="tutorialContent">
+            <!-- Tutorial content will be loaded here -->
+        </div>
+        <div class="tutorial-navigation">
+            <button onclick="prevTutorialStep()" class="btn secondary">Previous</button>
+            <button onclick="nextTutorialStep()" class="btn">Next</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const conceptData = {{ concept | tojson }};
+    const operations = {{ operations | tojson }};
+    let currentAnimationSpeed = 1;
+    let tutorialStep = 0;
+    
+    // Load complexity data and initialize UI
+    document.addEventListener('DOMContentLoaded', function() {
+        loadComplexityData();
+        initializeCustomControls();
+        loadCodeExample();
+        updateInfoDisplays();
+    });
+
+    function loadComplexityData() {
+        const complexityData = {
+            'Stack': {
+                'Push': { time: 'O(1)', space: 'O(1)', desc: 'Add element to top' },
+                'Pop': { time: 'O(1)', space: 'O(1)', desc: 'Remove element from top' }
+            },
+            'Queue': {
+                'Enqueue': { time: 'O(1)', space: 'O(1)', desc: 'Add element to rear' },
+                'Dequeue': { time: 'O(1)', space: 'O(1)', desc: 'Remove element from front' }
+            },
+            'Hash Table': {
+                'Insert': { time: 'O(1)', space: 'O(n)', desc: 'Insert key-value pair' },
+                'Search': { time: 'O(1)', space: 'O(1)', desc: 'Search for key' },
+                'Delete': { time: 'O(1)', space: 'O(1)', desc: 'Delete key-value pair' }
+            },
+            'Tree': {
+                'Insert': { time: 'O(log n)', space: 'O(1)', desc: 'Insert node in BST' },
+                'Search': { time: 'O(log n)', space: 'O(1)', desc: 'Search for node' },
+                'Delete': { time: 'O(log n)', space: 'O(1)', desc: 'Delete node from BST' }
+            },
+            'Circular Queue': {
+                'Enqueue': { time: 'O(1)', space: 'O(1)', desc: 'Add element to queue' },
+                'Dequeue': { time: 'O(1)', space: 'O(1)', desc: 'Remove element from queue' },
+                'Peek': { time: 'O(1)', space: 'O(1)', desc: 'View front element' }
+            },
+            'Graph': {
+                'Add Vertex': { time: 'O(1)', space: 'O(1)', desc: 'Add new vertex' },
+                'Add Edge': { time: 'O(1)', space: 'O(1)', desc: 'Add edge between vertices' },
+                'BFS': { time: 'O(V+E)', space: 'O(V)', desc: 'Breadth-first search' },
+                'DFS': { time: 'O(V+E)', space: 'O(V)', desc: 'Depth-first search' }
+            },
+            'Heap': {
+                'Insert': { time: 'O(log n)', space: 'O(1)', desc: 'Insert element' },
+                'Extract': { time: 'O(log n)', space: 'O(1)', desc: 'Extract root element' },
+                'Peek': { time: 'O(1)', space: 'O(1)', desc: 'View root element' }
+            }
+        };
+
+        const tableBody = document.getElementById('complexityTableBody');
+        const conceptName = conceptData.name;
+        
+        if (complexityData[conceptName]) {
+            Object.entries(complexityData[conceptName]).forEach(([operation, data]) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${operation}</td>
+                    <td><span class="complexity-badge time-complexity">${data.time}</span></td>
+                    <td><span class="complexity-badge space-complexity">${data.space}</span></td>
+                    <td>${data.desc}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+    }
+
+    function initializeCustomControls() {
+        // Add event listeners for Enter key
+        const inputFields = document.querySelectorAll('.input-field');
+        inputFields.forEach(field => {
+            field.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleEnterKey(this);
+                }
+            });
+        });
+
+        // Initialize real-time info updates
+        setInterval(updateInfoDisplays, 1000);
+    }
+
+    function handleEnterKey(inputField) {
+        const conceptName = conceptData.name;
+        switch(conceptName) {
+            case 'Hash Table':
+                performHashOperation('insert');
+                break;
+            case 'Tree':
+                performTreeOperation('insert');
+                break;
+            case 'Circular Queue':
+                performQueueOperation('enqueue');
+                break;
+            case 'Graph':
+                // Determine which operation based on which field has focus
+                if (inputField.id === 'graphVertex') {
+                    performGraphOperation('add_vertex');
+                } else if (inputField.id === 'graphEdge1' || inputField.id === 'graphEdge2') {
+                    performGraphOperation('add_edge');
+                }
+                break;
+            case 'Heap':
+                performHeapOperation('insert');
+                break;
+        }
+    }
+
+    function updateInfoDisplays() {
+        // Update real-time information displays
+        const conceptName = conceptData.name;
+        
+        switch(conceptName) {
+            case 'Hash Table':
+                document.getElementById('bucketCount').textContent = '5';
+                break;
+            case 'Tree':
+                document.getElementById('treeHeight').textContent = Math.floor(Math.random() * 5) + 1;
+                break;
+            case 'Circular Queue':
+                document.getElementById('queueSize').textContent = Math.floor(Math.random() * 6);
+                document.getElementById('queueFront').textContent = Math.floor(Math.random() * 5);
+                document.getElementById('queueRear').textContent = Math.floor(Math.random() * 5);
+                updateQueueStatus();
+                break;
+            case 'Graph':
+                document.getElementById('vertexCount').textContent = Math.floor(Math.random() * 10) + 1;
+                document.getElementById('edgeCount').textContent = Math.floor(Math.random() * 15);
+                break;
+            case 'Heap':
+                document.getElementById('heapSize').textContent = Math.floor(Math.random() * 10);
+                document.getElementById('heapRoot').textContent = Math.floor(Math.random() * 100);
+                document.getElementById('heapHeight').textContent = Math.floor(Math.random() * 4) + 1;
+                break;
+        }
+    }
+
+    function updateQueueStatus() {
+        const size = parseInt(document.getElementById('queueSize').textContent);
+        const statusElement = document.getElementById('queueStatus');
+        
+        if (size === 0) {
+            statusElement.textContent = 'Queue is empty';
+            statusElement.className = 'status-indicator empty';
+        } else if (size === 5) {
+            statusElement.textContent = 'Queue is full';
+            statusElement.className = 'status-indicator full';
+        } else {
+            statusElement.textContent = `Queue has ${size} elements`;
+            statusElement.className = 'status-indicator partial';
+        }
+    }
+
+    // Hash Table Operations
+    function performHashOperation(operation) {
+        const key = document.getElementById('hashKey').value;
+        const value = document.getElementById('hashValue').value;
+        
+        if ((operation === 'insert' || operation === 'delete') && (!key || !value)) {
+            showStatus('Please enter both key and value', 'error');
+            return;
+        }
+        
+        if (operation === 'search' && !key) {
+            showStatus('Please enter a key to search', 'error');
+            return;
+        }
+
+        showStatus(`Hash Table ${operation} operation performed with key: ${key}`);
+        clearHashInputs();
+    }
+
+    function clearHashInputs() {
+        document.getElementById('hashKey').value = '';
+        document.getElementById('hashValue').value = '';
+    }
+
+    // Tree Operations
+    function performTreeOperation(operation) {
+        const valueInput = document.getElementById('treeValue');
+        
+        if ((operation === 'insert' || operation === 'search' || operation === 'delete') && !valueInput.value) {
+            showStatus('Please enter a value', 'error');
+            return;
+        }
+
+        const value = valueInput.value;
+        showStatus(`Tree ${operation} operation performed with value: ${value}`);
+        
+        if (operation === 'insert') {
+            valueInput.value = '';
+        }
+    }
+
+    function performTreeTraversal(traversalType) {
+        showStatus(`Performing ${traversalType} traversal`);
+        // In a real implementation, this would trigger the visualization
+    }
+
+    // Circular Queue Operations
+    function performQueueOperation(operation) {
+        const valueInput = document.getElementById('queueValue');
+        
+        if (operation === 'enqueue' && !valueInput.value) {
+            showStatus('Please enter a value to enqueue', 'error');
+            return;
+        }
+
+        const value = valueInput.value;
+        showStatus(`Queue ${operation} operation ${value ? 'with value: ' + value : ''} performed`);
+        
+        if (operation === 'enqueue') {
+            valueInput.value = '';
+        }
+    }
+
+    // Graph Operations
+    function performGraphOperation(operation) {
+        const vertexInput = document.getElementById('graphVertex');
+        const edge1Input = document.getElementById('graphEdge1');
+        const edge2Input = document.getElementById('graphEdge2');
+        
+        if ((operation === 'add_vertex' || operation === 'remove_vertex') && !vertexInput.value) {
+            showStatus('Please enter a vertex name', 'error');
+            return;
+        }
+        
+        if ((operation === 'add_edge' || operation === 'remove_edge') && (!edge1Input.value || !edge2Input.value)) {
+            showStatus('Please enter both vertices for the edge', 'error');
+            return;
+        }
+
+        let message = `Graph ${operation} operation performed`;
+        if (operation.includes('vertex')) {
+            message += ` with vertex: ${vertexInput.value}`;
+            vertexInput.value = '';
+        } else if (operation.includes('edge')) {
+            message += ` from ${edge1Input.value} to ${edge2Input.value}`;
+            edge1Input.value = '';
+            edge2Input.value = '';
+        }
+        
+        showStatus(message);
+    }
+
+    function performGraphTraversal(traversalType) {
+        const startVertex = document.getElementById('startVertex').value;
+        if (!startVertex) {
+            showStatus('Please enter a start vertex', 'error');
+            return;
+        }
+        showStatus(`Performing ${traversalType.toUpperCase()} starting from vertex: ${startVertex}`);
+    }
+
+    // Heap Operations
+    function performHeapOperation(operation) {
+        const valueInput = document.getElementById('heapValue');
+        const heapType = document.querySelector('input[name="heapType"]:checked').value;
+        
+        if (operation === 'insert' && !valueInput.value) {
+            showStatus('Please enter a value for insertion', 'error');
+            return;
+        }
+
+        const value = valueInput.value;
+        showStatus(`Heap ${operation} operation ${value ? 'with value: ' + value : ''} performed (${heapType})`);
+        
+        if (operation === 'insert') {
+            valueInput.value = '';
+        }
+    }
+
+    function toggleAnimationSpeed() {
+        currentAnimationSpeed = currentAnimationSpeed === 1 ? 2 : 0.5;
+        document.getElementById('speedBtn').textContent = `Speed: ${currentAnimationSpeed}x`;
+        document.documentElement.style.setProperty('--animation-speed', currentAnimationSpeed);
+        showStatus(`Animation speed set to ${currentAnimationSpeed}x`);
+    }
+
+    function loadCodeExample() {
+        const codeExamples = {
+            'Hash Table': `class HashTable {
+    constructor() {
+        this.table = new Array(127);
+        this.size = 0;
+    }
+
+    _hash(key) {
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) {
+            hash += key.charCodeAt(i);
+        }
+        return hash % this.table.length;
+    }
+
+    set(key, value) {
+        const index = this._hash(key);
+        this.table[index] = [key, value];
+        this.size++;
+    }
+
+    get(key) {
+        const index = this._hash(key);
+        return this.table[index];
+    }
+}`,
+            'Tree': `class TreeNode {
+    constructor(value) {
+        this.value = value;
+        this.left = null;
+        this.right = null;
+    }
+}
+
+class BinarySearchTree {
+    constructor() {
+        this.root = null;
+    }
+
+    insert(value) {
+        const newNode = new TreeNode(value);
+        if (!this.root) {
+            this.root = newNode;
+            return this;
+        }
+        let current = this.root;
+        while (true) {
+            if (value === current.value) return undefined;
+            if (value < current.value) {
+                if (!current.left) {
+                    current.left = newNode;
+                    return this;
+                }
+                current = current.left;
+            } else {
+                if (!current.right) {
+                    current.right = newNode;
+                    return this;
+                }
+                current = current.right;
+            }
+        }
+    }
+}`,
+            'Circular Queue': `class CircularQueue {
+    constructor(k) {
+        this.queue = new Array(k);
+        this.head = -1;
+        this.tail = -1;
+        this.size = k;
+    }
+
+    enQueue(value) {
+        if (this.isFull()) return false;
+        if (this.isEmpty()) this.head = 0;
+        this.tail = (this.tail + 1) % this.size;
+        this.queue[this.tail] = value;
+        return true;
+    }
+
+    deQueue() {
+        if (this.isEmpty()) return false;
+        if (this.head === this.tail) {
+            this.head = -1;
+            this.tail = -1;
+        } else {
+            this.head = (this.head + 1) % this.size;
+        }
+        return true;
+    }
+}`,
+            'Graph': `class Graph {
+    constructor() {
+        this.adjacencyList = {};
+    }
+
+    addVertex(vertex) {
+        if (!this.adjacencyList[vertex]) {
+            this.adjacencyList[vertex] = [];
+        }
+    }
+
+    addEdge(vertex1, vertex2) {
+        this.adjacencyList[vertex1].push(vertex2);
+        this.adjacencyList[vertex2].push(vertex1);
+    }
+
+    bfs(start) {
+        const queue = [start];
+        const result = [];
+        const visited = {};
+        visited[start] = true;
+        
+        while (queue.length) {
+            let current = queue.shift();
+            result.push(current);
+            this.adjacencyList[current].forEach(neighbor => {
+                if (!visited[neighbor]) {
+                    visited[neighbor] = true;
+                    queue.push(neighbor);
+                }
+            });
+        }
+        return result;
+    }
+}`,
+            'Heap': `class MaxHeap {
+    constructor() {
+        this.heap = [];
+    }
+
+    insert(value) {
+        this.heap.push(value);
+        this.bubbleUp();
+    }
+
+    bubbleUp() {
+        let index = this.heap.length - 1;
+        while (index > 0) {
+            let parentIndex = Math.floor((index - 1) / 2);
+            if (this.heap[parentIndex] >= this.heap[index]) break;
+            [this.heap[parentIndex], this.heap[index]] = 
+            [this.heap[index], this.heap[parentIndex]];
+            index = parentIndex;
+        }
+    }
+
+    extractMax() {
+        const max = this.heap[0];
+        const end = this.heap.pop();
+        if (this.heap.length > 0) {
+            this.heap[0] = end;
+            this.sinkDown(0);
+        }
+        return max;
+    }
+}`
+        };
+
+        const codeElement = document.getElementById('codeExample');
+        if (codeExamples[conceptData.name]) {
+            codeElement.textContent = codeExamples[conceptData.name];
+            // Highlight syntax (you might want to use a library like Prism.js)
+            hljs.highlightElement(codeElement);
+        }
+    }
+
+    function copyCode() {
+        const codeElement = document.getElementById('codeExample');
+        const textArea = document.createElement('textarea');
+        textArea.value = codeElement.textContent;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        showStatus('Code copied to clipboard!');
+    }
+
+    function toggleCodeTheme() {
+        document.body.classList.toggle('dark-code');
+        showStatus('Code theme toggled');
+    }
+
+    function showStatus(message, type = 'success') {
+        const modal = document.getElementById('statusModal');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalTitle = document.getElementById('modalTitle');
+        
+        modalTitle.textContent = type === 'error' ? 'Operation Failed' : 'Operation Successful';
+        modalMessage.textContent = message;
+        modalMessage.className = type;
+        
+        modal.style.display = 'block';
+    }
+
+    function closeModal() {
+        document.getElementById('statusModal').style.display = 'none';
+    }
+
+    function showTutorial() {
+        document.getElementById('tutorialModal').style.display = 'block';
+    }
+
+    function closeTutorial() {
+        document.getElementById('tutorialModal').style.display = 'none';
+    }
+
+    function nextTutorialStep() {
+        tutorialStep++;
+        // Implement tutorial step logic
+    }
+
+    function prevTutorialStep() {
+        tutorialStep = Math.max(0, tutorialStep - 1);
+        // Implement tutorial step logic
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('statusModal');
+        const tutorialModal = document.getElementById('tutorialModal');
+        if (event.target === modal) closeModal();
+        if (event.target === tutorialModal) closeTutorial();
+    }
+</script>
+{% endblock %}

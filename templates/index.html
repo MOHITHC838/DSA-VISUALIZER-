@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Home - DSA Visualizer{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <h1>Interactive DSA Visualizer</h1>
+        <p class="hero-subtitle">Learn Data Structures and Algorithms through interactive visualizations and animations</p>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search for a concept (e.g., Stack, Queue, Bubble Sort...)">
+            <button onclick="performSearch()">Search</button>
+        </div>
+    </div>
+</div>
+
+<div class="features-section">
+    <div class="container">
+        <h2>What You Can Learn</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>Data Structures</h3>
+                <p>Stack, Queue, Linked List, Trees, Graphs, and more with interactive animations</p>
+            </div>
+            <div class="feature-card">
+                <h3>Sorting Algorithms</h3>
+                <p>Bubble Sort, Quick Sort, Merge Sort with step-by-step visualization</p>
+            </div>
+            <div class="feature-card">
+                <h3>Searching Algorithms</h3>
+                <p>Binary Search, Linear Search with real-time animations</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="quick-links">
+    <div class="container">
+        <h2>Popular Concepts</h2>
+        <div class="concepts-grid" id="popularConcepts">
+            <!-- Concepts will be loaded by JavaScript -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function performSearch() {
+        const query = document.getElementById('searchInput').value;
+        if (query.trim()) {
+            window.location.href = `/search?q=${encodeURIComponent(query)}`;
+        }
+    }
+
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            performSearch();
+        }
+    });
+
+    // Load popular concepts
+    fetch('/api/concepts')
+        .then(response => response.json())
+        .then(concepts => {
+            const container = document.getElementById('popularConcepts');
+            concepts.slice(0, 6).forEach(concept => {
+                const conceptElement = document.createElement('div');
+                conceptElement.className = 'concept-card';
+                conceptElement.innerHTML = `
+                    <h3>${concept.name}</h3>
+                    <p>${concept.category}</p>
+                    <a href="/concept/${concept.name}">Learn More</a>
+                `;
+                container.appendChild(conceptElement);
+            });
+        });
+</script>
+{% endblock %}

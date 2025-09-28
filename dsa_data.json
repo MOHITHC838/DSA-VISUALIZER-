@@ -1,0 +1,326 @@
+{
+  "concepts": [
+    {
+      "name": "Stack",
+      "category": "Data Structures",
+      "definition": "A Stack is a linear data structure that follows the Last In First Out (LIFO) principle. The last element added to the stack will be the first one to be removed.",
+      "example": "Think of a stack of plates - you can only add or remove plates from the top.",
+      "operations": [
+        {
+          "name": "Push",
+          "description": "Add an element to the top of the stack",
+          "visualization": {
+            "type": "stack",
+            "elements": [10, 20, 30],
+            "operation": "push",
+            "value": 40,
+            "result": [10, 20, 30, 40]
+          }
+        },
+        {
+          "name": "Pop",
+          "description": "Remove and return the top element from the stack",
+          "visualization": {
+            "type": "stack",
+            "elements": [10, 20, 30],
+            "operation": "pop",
+            "value": 30,
+            "result": [10, 20]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Queue",
+      "category": "Data Structures",
+      "definition": "A Queue is a linear data structure that follows the First In First Out (FIFO) principle. The first element added to the queue will be the first one to be removed.",
+      "example": "Think of people standing in a line - the first person in line is the first one to be served.",
+      "operations": [
+        {
+          "name": "Enqueue",
+          "description": "Add an element to the rear of the queue",
+          "visualization": {
+            "type": "queue",
+            "elements": [10, 20, 30],
+            "operation": "enqueue",
+            "value": 40,
+            "result": [10, 20, 30, 40]
+          }
+        },
+        {
+          "name": "Dequeue",
+          "description": "Remove and return the front element from the queue",
+          "visualization": {
+            "type": "queue",
+            "elements": [10, 20, 30],
+            "operation": "dequeue",
+            "value": 10,
+            "result": [20, 30]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Linked List",
+      "category": "Data Structures",
+      "definition": "A Linked List is a linear data structure where elements are stored in nodes, and each node points to the next node in the sequence.",
+      "example": "Like a treasure hunt where each clue points to the location of the next clue.",
+      "operations": [
+        {
+          "name": "Insert at beginning",
+          "description": "Add a new node at the start of the linked list",
+          "visualization": {
+            "type": "linked_list",
+            "elements": [20, 30],
+            "operation": "insert_start",
+            "value": 10,
+            "result": [10, 20, 30]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bubble Sort",
+      "category": "Sorting Algorithms",
+      "definition": "Bubble Sort is a simple sorting algorithm that repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order.",
+      "example": "Like bubbles rising to the surface, larger elements 'bubble up' to their correct position.",
+      "operations": [
+        {
+          "name": "Sort Step",
+          "description": "Compare adjacent elements and swap if necessary",
+          "visualization": {
+            "type": "sorting",
+            "algorithm": "bubble_sort",
+            "elements": [64, 34, 25, 12, 22, 11, 90],
+            "step": 1,
+            "comparison": [0, 1],
+            "swapped": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hash Table",
+      "category": "Data Structures",
+      "definition": "A Hash Table is a data structure that stores key-value pairs and uses a hash function to compute an index into an array of buckets or slots from which the desired value can be found. It provides efficient insertion, deletion, and lookup operations.",
+      "example": "Like a dictionary where you can quickly look up words (keys) to find their meanings (values), or a phone book where you find phone numbers (values) using names (keys).",
+      "operations": [
+        {
+          "name": "Insert",
+          "description": "Add a key-value pair to the hash table using a hash function",
+          "visualization": {
+            "type": "hash_table",
+            "buckets": 5,
+            "pairs": [["apple", 1], ["banana", 2]],
+            "operation": "insert",
+            "key": "cherry",
+            "value": 3,
+            "hash_function": "simple_hash"
+          }
+        },
+        {
+          "name": "Search",
+          "description": "Find a value by its key using the hash function",
+          "visualization": {
+            "type": "hash_table",
+            "buckets": 5,
+            "pairs": [["apple", 1], ["banana", 2], ["cherry", 3]],
+            "operation": "search",
+            "key": "banana",
+            "value": 2,
+            "hash_function": "simple_hash"
+          }
+        },
+        {
+          "name": "Delete",
+          "description": "Remove a key-value pair from the hash table",
+          "visualization": {
+            "type": "hash_table",
+            "buckets": 5,
+            "pairs": [["apple", 1], ["banana", 2], ["cherry", 3]],
+            "operation": "delete",
+            "key": "banana",
+            "hash_function": "simple_hash"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tree",
+      "category": "Data Structures",
+      "definition": "A Tree is a hierarchical data structure consisting of nodes, with a root node at the top and child nodes below. Each node has a value and references to its child nodes. Trees are used to represent hierarchical relationships.",
+      "example": "Like a family tree showing parent-child relationships, or a company's organizational chart with CEO at the root and departments as children.",
+      "operations": [
+        {
+          "name": "Insert Node",
+          "description": "Add a new node to the tree while maintaining its structure",
+          "visualization": {
+            "type": "tree",
+            "nodes": [10, 5, 15, 3, 7],
+            "operation": "insert",
+            "value": 8,
+            "tree_type": "binary_search_tree"
+          }
+        },
+        {
+          "name": "Search Node",
+          "description": "Find a node with a specific value in the tree",
+          "visualization": {
+            "type": "tree",
+            "nodes": [10, 5, 15, 3, 7, 12, 18],
+            "operation": "search",
+            "value": 7,
+            "tree_type": "binary_search_tree"
+          }
+        },
+        {
+          "name": "Traverse Inorder",
+          "description": "Visit nodes in left-root-right order (returns sorted order for BST)",
+          "visualization": {
+            "type": "tree",
+            "nodes": [10, 5, 15, 3, 7, 12],
+            "operation": "traverse",
+            "traversal_type": "inorder",
+            "result": [3, 5, 7, 10, 12, 15]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Circular Queue",
+      "category": "Data Structures",
+      "definition": "A Circular Queue is a linear data structure that follows FIFO principle but connects the last position back to the first position to form a circle, making efficient use of memory. It overcomes the limitation of normal queue where we cannot insert elements once the rear reaches the end.",
+      "example": "Like a circular conveyor belt in a sushi restaurant where plates move in a circle and customers can take plates from one end while the chef adds new plates at the other end.",
+      "operations": [
+        {
+          "name": "Enqueue",
+          "description": "Add an element to the rear of the circular queue",
+          "visualization": {
+            "type": "circular_queue",
+            "size": 5,
+            "elements": [10, 20, 30],
+            "front": 0,
+            "rear": 2,
+            "operation": "enqueue",
+            "value": 40,
+            "new_rear": 3
+          }
+        },
+        {
+          "name": "Dequeue",
+          "description": "Remove an element from the front of the circular queue",
+          "visualization": {
+            "type": "circular_queue",
+            "size": 5,
+            "elements": [10, 20, 30, 40],
+            "front": 0,
+            "rear": 3,
+            "operation": "dequeue",
+            "value": 10,
+            "new_front": 1
+          }
+        },
+        {
+          "name": "Peek Front",
+          "description": "View the front element without removing it",
+          "visualization": {
+            "type": "circular_queue",
+            "size": 5,
+            "elements": [20, 30, 40],
+            "front": 1,
+            "rear": 3,
+            "operation": "peek",
+            "value": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "Graph",
+      "category": "Data Structures",
+      "definition": "A Graph is a non-linear data structure consisting of nodes (vertices) and edges connecting these nodes. Graphs can be directed or undirected, weighted or unweighted. They are used to represent networks like social networks, transportation systems, or web pages.",
+      "example": "Like a social network where people are vertices and friendships are edges, or a flight route map where cities are vertices and flights are edges.",
+      "operations": [
+        {
+          "name": "Add Vertex",
+          "description": "Add a new vertex to the graph",
+          "visualization": {
+            "type": "graph",
+            "vertices": ["A", "B", "C"],
+            "edges": [["A", "B"], ["B", "C"]],
+            "operation": "add_vertex",
+            "vertex": "D",
+            "graph_type": "undirected"
+          }
+        },
+        {
+          "name": "Add Edge",
+          "description": "Add a connection between two vertices",
+          "visualization": {
+            "type": "graph",
+            "vertices": ["A", "B", "C", "D"],
+            "edges": [["A", "B"], ["B", "C"]],
+            "operation": "add_edge",
+            "edge": ["C", "D"],
+            "graph_type": "undirected"
+          }
+        },
+        {
+          "name": "BFS Traversal",
+          "description": "Traverse the graph using Breadth-First Search (level by level)",
+          "visualization": {
+            "type": "graph",
+            "vertices": ["A", "B", "C", "D", "E"],
+            "edges": [["A", "B"], ["A", "C"], ["B", "D"], ["C", "E"]],
+            "operation": "bfs",
+            "start": "A",
+            "result": ["A", "B", "C", "D", "E"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Heap",
+      "category": "Data Structures",
+      "definition": "A Heap is a special tree-based data structure that satisfies the heap property: in a max heap, parent nodes are greater than or equal to child nodes; in a min heap, parent nodes are less than or equal to child nodes. Heaps are commonly used to implement priority queues.",
+      "example": "Like a hospital emergency room where patients are treated based on severity (priority) rather than arrival time, or a CPU scheduling where higher priority processes get executed first.",
+      "operations": [
+        {
+          "name": "Insert",
+          "description": "Add a new element to the heap and maintain heap property",
+          "visualization": {
+            "type": "heap",
+            "elements": [50, 30, 20, 10, 15],
+            "operation": "insert",
+            "value": 40,
+            "heap_type": "max_heap",
+            "result": [50, 40, 20, 10, 15, 30]
+          }
+        },
+        {
+          "name": "Extract Max",
+          "description": "Remove and return the maximum element from a max heap",
+          "visualization": {
+            "type": "heap",
+            "elements": [50, 40, 20, 10, 15, 30],
+            "operation": "extract_max",
+            "value": 50,
+            "heap_type": "max_heap",
+            "result": [40, 30, 20, 10, 15]
+          }
+        },
+        {
+          "name": "Peek",
+          "description": "View the root element without removing it",
+          "visualization": {
+            "type": "heap",
+            "elements": [40, 30, 20, 10, 15],
+            "operation": "peek",
+            "value": 40,
+            "heap_type": "max_heap"
+          }
+        }
+      ]
+    }
+  ]
+}
